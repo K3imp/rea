@@ -1,0 +1,47 @@
+
+name: Build REA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Setup npm
+        run: npm install -g npm@11.21.3
+
+      - name: Install compiler dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64
+
+      - name: Install project dependencies
+        run: npm ci
+
+      - name: Build Windows native addon
+        run: npm run build:windows-native
+
+      - name: Compile REA
+        run: npm run build
+
+      - name: Package REA
+        run: npm pack
+
+      - name: Upload compiled package
+        uses: actions/upload-artifact@v4
+        with:
+          name: REA-Compiled
+          path: "*.tgz"
